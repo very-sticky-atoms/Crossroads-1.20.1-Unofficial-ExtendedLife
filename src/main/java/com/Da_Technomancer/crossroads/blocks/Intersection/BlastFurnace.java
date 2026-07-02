@@ -1,4 +1,4 @@
-package com.Da_Technomancer.crossroads.blocks.rotary;
+package com.Da_Technomancer.crossroads.blocks.Intersection;
 
 import com.Da_Technomancer.crossroads.api.CRProperties;
 import com.Da_Technomancer.crossroads.api.CircuitUtil;

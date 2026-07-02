@@ -2,7 +2,7 @@ package com.Da_Technomancer.crossroads.gui.screen;
 
 import com.Da_Technomancer.crossroads.Crossroads;
 import com.Da_Technomancer.crossroads.api.templates.MachineScreen;
-import com.Da_Technomancer.crossroads.blocks.rotary.BlastFurnaceTileEntity;
+import com.Da_Technomancer.crossroads.blocks.Intersection.BlastFurnaceTileEntity;
 import com.Da_Technomancer.crossroads.gui.container.BlastFurnaceContainer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

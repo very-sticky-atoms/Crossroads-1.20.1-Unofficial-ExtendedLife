@@ -1,7 +1,7 @@
 package com.Da_Technomancer.crossroads.gui.container;
 
 import com.Da_Technomancer.crossroads.api.templates.MachineContainer;
-import com.Da_Technomancer.crossroads.blocks.rotary.BlastFurnaceTileEntity;
+import com.Da_Technomancer.crossroads.blocks.Intersection.BlastFurnaceTileEntity;
 import com.Da_Technomancer.essentials.api.FluidSlotManager;
 import com.Da_Technomancer.essentials.api.IntDeferredRef;
 import net.minecraft.network.FriendlyByteBuf;

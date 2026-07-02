@@ -5,6 +5,7 @@
 		"amount": 200
 	},
 	"slag": 1,
+	"temperature_requirement": 1100.0,
 	"ingredient": [
 		{
 			"item": "terracotta"

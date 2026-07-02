@@ -5,6 +5,7 @@
 		"amount": 180
 	},
 	"slag": 4,
+	"temperature_requirement": 850.0,
 	"ingredient": [
 		{
 			"tag": "forge:raw_materials/copper"

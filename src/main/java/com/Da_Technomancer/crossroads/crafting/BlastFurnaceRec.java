@@ -2,6 +2,7 @@ package com.Da_Technomancer.crossroads.crafting;
 
 import com.Da_Technomancer.crossroads.api.crafting.CraftingUtil;
 import com.Da_Technomancer.crossroads.api.crafting.IOptionalRecipe;
+import com.Da_Technomancer.crossroads.api.heat.HeatUtil;
 import com.Da_Technomancer.crossroads.blocks.CRBlocks;
 import com.Da_Technomancer.crossroads.items.CRItems;
 import com.google.gson.JsonObject;
@@ -27,15 +28,17 @@ public class BlastFurnaceRec implements IOptionalRecipe<Container>{
 
 	private final FluidStack output;
 	private final int slag;
+	private final double temp_req;
 
 	private final boolean active;
 
-	public BlastFurnaceRec(ResourceLocation location, String name, Ingredient input, FluidStack output, int slag, boolean active){
+	public BlastFurnaceRec(ResourceLocation location, String name, Ingredient input, FluidStack output, int slag, double temp_req, boolean active){
 		id = location;
 		group = name;
 		ingr = input;
 		this.output = output;
 		this.slag = slag;
+		this.temp_req = temp_req;
 		this.active = active;
 	}
 
@@ -45,6 +48,10 @@ public class BlastFurnaceRec implements IOptionalRecipe<Container>{
 
 	public int getSlag(){
 		return slag;
+	}
+
+	public double getTemp_req() {
+		return temp_req;
 	}
 
 	@Override
@@ -110,14 +117,15 @@ public class BlastFurnaceRec implements IOptionalRecipe<Container>{
 			//Normal specification of recipe group and ingredient
 			String s = GsonHelper.getAsString(json, "group", "");
 			if(!CraftingUtil.isActiveJSON(json)){
-				return new BlastFurnaceRec(recipeId, s, Ingredient.EMPTY, FluidStack.EMPTY, 0, false);
+				return new BlastFurnaceRec(recipeId, s, Ingredient.EMPTY, FluidStack.EMPTY, 0, HeatUtil.ABSOLUTE_ZERO, false);
 			}
 			Ingredient ingredient = CraftingUtil.getIngredient(json, "ingredient", false);
-			//Output specified as fluid- see CraftingUtil
+			//Output specified as fluid - see CraftingUtil
 			FluidStack fluid = CraftingUtil.getFluidStack(json, "output");
 			//Slag specified as 1 int tag (default 0)
 			int slag = GsonHelper.getAsInt(json, "slag", 0);
-			return new BlastFurnaceRec(recipeId, s, ingredient, fluid, slag, true);
+			double temp_req = GsonHelper.getAsDouble(json, "temperature_requirement", HeatUtil.ABSOLUTE_ZERO);
+            return new BlastFurnaceRec(recipeId, s, ingredient, fluid, slag, temp_req, true);
 		}
 
 		@Nullable
@@ -128,9 +136,10 @@ public class BlastFurnaceRec implements IOptionalRecipe<Container>{
 				Ingredient ingredient = Ingredient.fromNetwork(buffer);
 				FluidStack fluid = FluidStack.readFromPacket(buffer);
 				int slag = buffer.readVarInt();
-				return new BlastFurnaceRec(recipeId, s, ingredient, fluid, slag, true);
+				double temp_req = buffer.readDouble();
+				return new BlastFurnaceRec(recipeId, s, ingredient, fluid, slag, temp_req, true);
 			}
-			return new BlastFurnaceRec(recipeId, s, Ingredient.EMPTY, FluidStack.EMPTY, 0, false);
+			return new BlastFurnaceRec(recipeId, s, Ingredient.EMPTY, FluidStack.EMPTY, 0, HeatUtil.ABSOLUTE_ZERO, false);
 		}
 
 		@Override
@@ -141,6 +150,7 @@ public class BlastFurnaceRec implements IOptionalRecipe<Container>{
 				recipe.ingr.toNetwork(buffer);
 				recipe.output.writeToPacket(buffer);
 				buffer.writeVarInt(recipe.slag);
+				buffer.writeDouble(recipe.temp_req);
 			}
 		}
 	}

@@ -1,9 +1,10 @@
-package com.Da_Technomancer.crossroads.blocks.rotary;
+package com.Da_Technomancer.crossroads.blocks.Intersection;
 
 import com.Da_Technomancer.crossroads.Crossroads;
 import com.Da_Technomancer.crossroads.api.CRProperties;
 import com.Da_Technomancer.crossroads.api.Capabilities;
 import com.Da_Technomancer.crossroads.api.crafting.CraftingUtil;
+import com.Da_Technomancer.crossroads.api.heat.HeatUtil;
 import com.Da_Technomancer.crossroads.api.templates.InventoryTE;
 import com.Da_Technomancer.crossroads.blocks.CRBlocks;
 import com.Da_Technomancer.crossroads.blocks.CRTileEntity;
@@ -35,6 +36,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 public class BlastFurnaceTileEntity extends InventoryTE{
@@ -44,7 +47,7 @@ public class BlastFurnaceTileEntity extends InventoryTE{
 	public static final int CARBON_LIMIT = 32;
 	public static final double POWER = 5;
 	public static final double REQUIRED_SPD = 2.5;
-	public static final int REQUIRED_PRG = 40;
+	public static final int REQUIRED_PRG = 400;
 	public static final double INERTIA = 200;
 
 	private static final TagKey<Item> CARBON_SOURCES = CraftingUtil.getTagKey(ForgeRegistries.Keys.ITEMS, new ResourceLocation(Crossroads.MODID, "blast_furnace_carbon"));
@@ -76,6 +79,11 @@ public class BlastFurnaceTileEntity extends InventoryTE{
 		chat.add(Component.translatable("tt.crossroads.boilerplate.progress", progress, REQUIRED_PRG));
 		chat.add(Component.translatable("tt.crossroads.blast_furnace.carbon", carbon));
 		super.addInfo(chat, player, hit);
+	}
+
+	@Override
+	protected boolean useHeat(){
+		return true;
 	}
 
 	@Override
@@ -114,22 +122,32 @@ public class BlastFurnaceTileEntity extends InventoryTE{
 			return;
 		}
 
-		Optional<BlastFurnaceRec> recOpt = level.getRecipeManager().getRecipeFor(CRRecipes.BLAST_FURNACE_TYPE, this, level);
-		if(!recOpt.isPresent()){
+		List<BlastFurnaceRec> recList = level.getRecipeManager().getRecipesFor(CRRecipes.BLAST_FURNACE_TYPE, this, level);
+		if(recList.isEmpty()){
 			progress = 0;
 			updateWorldState(false);
 			return;
 		}
-		BlastFurnaceRec recipe = recOpt.get();
-		if(carbon < recipe.getSlag() || (!inventory[2].isEmpty() && inventory[2].getCount() + recipe.getSlag() > inventory[2].getMaxStackSize()) || (!fluids[0].isEmpty() && (!BlockUtil.sameFluid(recipe.getOutput(), fluids[0]) || fluidProps[0].capacity < fluids[0].getAmount() + recipe.getOutput().getAmount()))){
-			//The fluid and slag outputs need to fit, and we need enough carbon
+		Optional<BlastFurnaceRec> matched_rec = Optional.empty();
+		recList.sort(Comparator.comparingDouble(BlastFurnaceRec::getTemp_req).reversed());
+		for(BlastFurnaceRec recipe : recList){
+			if(carbon < recipe.getSlag() || temp < recipe.getTemp_req() || (!inventory[2].isEmpty() && inventory[2].getCount() + recipe.getSlag() > inventory[2].getMaxStackSize()) || (!fluids[0].isEmpty() && (!BlockUtil.sameFluid(recipe.getOutput(), fluids[0]) || fluidProps[0].capacity < fluids[0].getAmount() + recipe.getOutput().getAmount()))){
+				//The fluid and slag outputs need to fit, and we need enough carbon
+				continue;
+			}
+			matched_rec = Optional.of(recipe);
+		}
+
+		if(matched_rec.isEmpty()){
 			progress = 0;
 			updateWorldState(false);
 			return;
 		}
 
-		progress++;
+		BlastFurnaceRec recipe = matched_rec.get();
+		progress += (int) Math.floor(temp*0.01);
 		axleHandler.addEnergy(-POWER, false);
+		heatHandler.addHeat(-0.02*(temp - HeatUtil.ABSOLUTE_ZERO));
 		updateWorldState(true);
 		setChanged();
 
@@ -201,6 +219,9 @@ public class BlastFurnaceTileEntity extends InventoryTE{
 		}
 		if(cap == ForgeCapabilities.FLUID_HANDLER){
 			return (LazyOptional<T>) globalFluidOpt;
+		}
+		if(cap == Capabilities.HEAT_CAPABILITY && side != Direction.UP){
+			return (LazyOptional<T>) heatOpt;
 		}
 
 		return super.getCapability(cap, side);

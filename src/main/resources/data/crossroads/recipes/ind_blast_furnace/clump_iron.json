@@ -5,6 +5,7 @@
 		"amount": 90
 	},
 	"slag": 1,
+	"temperature_requirement": 900.0,
 	"ingredient": [
 		{
 			"type": "forge:nbt",
